@@ -1,0 +1,4 @@
+# Preserve reviewed source bytes and published source hashes across checkouts.
+plugin/* -text
+tools/rc3_vita3k_hooks.h -text
+tools/rc3_vita3k_test.h -text

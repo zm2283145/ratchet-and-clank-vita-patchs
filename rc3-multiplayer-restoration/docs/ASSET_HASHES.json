@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "scope": "PCSA00133 local Metropolis level44 and level39 frontend; generated only from user-supplied game inputs",
+  "files": [
+    {
+      "path": "global/maps/maps_mp[4].ps3",
+      "bytes": 36,
+      "sha256": "843F94F23151B8E44CE446646C2CC3000581AF2996C63396C8B83C60A9A3D994"
+    },
+    {
+      "path": "global/maps/maps_mp[4].vram",
+      "bytes": 349552,
+      "sha256": "49A097D0AC81054C19DB57795A476FF4C0A4CF751DD35BB9373852D3F0F31367"
+    },
+    {
+      "path": "level39/engine.ps3",
+      "bytes": 2020480,
+      "sha256": "EB281CAC6817691EF73F9A1FA12D9F4CD22C6B082536C183B6FD25374F5526D0"
+    },
+    {
+      "path": "level39/engine_vert.ps3",
+      "bytes": 3020488,
+      "sha256": "C4536D7B6A2B6DF1267D4AA34A721464611DD5E8792B5590CE825BB47364E82A"
+    },
+    {
+      "path": "level39/gameplay_ntsc",
+      "bytes": 1864836,
+      "sha256": "EED3AB2D26132D6658DFFAD2D14947F827762E30BBDF2E39FC51D01FFDE48070"
+    },
+    {
+      "path": "level39/mobyload0.ps3",
+      "bytes": 286656,
+      "sha256": "2C11A31C90FBCDE148585F582B87EAF4FEAEE564840F959DD3F212C98D8B7E3F"
+    },
+    {
+      "path": "level39/mobyload1.ps3",
+      "bytes": 299456,
+      "sha256": "FC9D61941763F84D0585792D0552CB12249FC9091F6BA21EB31629F6DCE57D9A"
+    },
+    {
+      "path": "level39/mobyload2.ps3",
+      "bytes": 170112,
+      "sha256": "A86BB8F21673D8ACC0F3E6BA53407A0035996FFFBDC973D2DD98825352F2C96F"
+    },
+    {
+      "path": "level39/mobyload3.ps3",
+      "bytes": 486080,
+      "sha256": "C6BFCAE60C95234EF86E38412913CCC1F815A62BFB10C796376261DBDDBA8706"
+    },
+    {
+      "path": "level39/mobyload4.ps3",
+      "bytes": 486080,
+      "sha256": "C6BFCAE60C95234EF86E38412913CCC1F815A62BFB10C796376261DBDDBA8706"
+    },
+    {
+      "path": "level39/sound.bnk",
+      "bytes": 1699696,
+      "sha256": "61D25F92983E9E3CC59D7330ADCA44E02F92D9FEC340436977B0CBF53AC13098"
+    },
+    {
+      "path": "level39/vram.ps3",
+      "bytes": 18540816,
+      "sha256": "852B471CB81B291A83B8F788F4133297399C295120B3F3FEBBCB11553B5B825B"
+    },
+    {
+      "path": "level44/engine.ps3",
+      "bytes": 8186604,
+      "sha256": "0327CC1A4A841F1C8FBEB6842CE76EFA7223751E944A68F61B0320F53442E7B6"
+    },
+    {
+      "path": "level44/engine_vert.ps3",
+      "bytes": 6691076,
+      "sha256": "D818D951F07EDB7EF019B70DA71A61C7C38134168DEB17100F44064748324D13"
+    },
+    {
+      "path": "level44/gameplay_ntsc",
+      "bytes": 2714816,
+      "sha256": "8895A3F2BFA417538F4D39CE7E3E3B69BA8E913361BDA530F652E84F036C41A1"
+    },
+    {
+      "path": "level44/mobyload0.ps3",
+      "bytes": 286656,
+      "sha256": "2C11A31C90FBCDE148585F582B87EAF4FEAEE564840F959DD3F212C98D8B7E3F"
+    },
+    {
+      "path": "level44/mobyload1.ps3",
+      "bytes": 299456,
+      "sha256": "FC9D61941763F84D0585792D0552CB12249FC9091F6BA21EB31629F6DCE57D9A"
+    },
+    {
+      "path": "level44/mobyload2.ps3",
+      "bytes": 170112,
+      "sha256": "A86BB8F21673D8ACC0F3E6BA53407A0035996FFFBDC973D2DD98825352F2C96F"
+    },
+    {
+      "path": "level44/mobyload3.ps3",
+      "bytes": 486080,
+      "sha256": "C6BFCAE60C95234EF86E38412913CCC1F815A62BFB10C796376261DBDDBA8706"
+    },
+    {
+      "path": "level44/mobyload4.ps3",
+      "bytes": 486080,
+      "sha256": "C6BFCAE60C95234EF86E38412913CCC1F815A62BFB10C796376261DBDDBA8706"
+    },
+    {
+      "path": "level44/sound.bnk",
+      "bytes": 1835392,
+      "sha256": "1C01FCFF7DF173CCDE64E2317E1ADF39CFBC2CB272E4CE27915A20542FD09F1D"
+    },
+    {
+      "path": "level44/vram.ps3",
+      "bytes": 34128096,
+      "sha256": "33DF532615EECC88B2215EC83E4102BFF24EB1E4D848F689B9F2B86A3344097B"
+    }
+  ]
+}

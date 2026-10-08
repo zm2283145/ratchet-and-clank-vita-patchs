@@ -3,6 +3,18 @@
 A taiHEN plugin containing hardware-tested fixes and replacement-file support
 for the USA PS Vita release of *Ratchet & Clank Collection* (`PCSA00133`).
 
+## RC3 multiplayer restoration — experimental
+
+The [RC3 restoration project](rc3-multiplayer-restoration/README.md) now contains
+the October 8 source, original UI and gameplay subsystem work, conversion tools,
+and instructions for building and testing on your own Vita. Its README separates
+physical-Vita confirmations from emulator observations and newer untested fixes,
+and lists the remaining weapons, combat/AI, traversal and rendering work.
+
+Current test scope is **one local player, Siege, Metropolis**. This is not a
+completed multiplayer release; it requires your own game resources and additional
+setup. The audio/movie fixes below and their release binary remain separate.
+
 ## Features
 
 - Corrects Ratchet & Clank 1 music transitions while preserving crossfades.

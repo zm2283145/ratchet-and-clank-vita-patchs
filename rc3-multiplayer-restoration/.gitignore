@@ -1,5 +1,8 @@
 # Locally supplied game inputs and generated analysis data.
 legal-inputs/
+inputs/
+asset-work/
+extracted*/
 work/
 converted/
 *.elf
@@ -12,9 +15,14 @@ converted/
 *.bin
 *.log
 *.json
+!docs/ASSET_HASHES.json
 __pycache__/
 .venv/
 
 # Replanetizer build products.
 **/bin/
 **/obj/
+
+build/
+*.exe
+*.obj

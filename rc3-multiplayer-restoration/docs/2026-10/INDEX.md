@@ -94,4 +94,4 @@ These are sanitized copies of authored analysis. Raw logs, screenshots, personal
 
 Logs cited by the original work were append-only and version-specific. When reporting new results, include platform, plugin/resource version, input sequence, observed result and a short sanitized excerpt. A position-only approach fixture is not evidence of a hit, grant, capture or healing. Tests should use real native actions and preserve rollback copies before replacing plugin/resources.
 
-Hardware installation retains the existing kernel ioplus layer, collection-wide `rc1_audio_fixes.suprx` loose-file layer, then RC3 plugin. See the main project installation guide; these reports are not a replacement for its current asset requirements. Native hardware overlays and emulator archive workflows must remain separate.
+Hardware installation retains the existing kernel ioplus layer, collection-wide `rc_collection_fixes.suprx` loose-file layer (formerly `rc1_audio_fixes.suprx`), then RC3 plugin. See the main project installation guide; these reports are not a replacement for its current asset requirements. Native hardware overlays and emulator archive workflows must remain separate.

@@ -32,7 +32,7 @@ jobs:
             -std=gnu11 -O2 -Wall -Wextra -Werror \
             -fno-strict-aliasing -nostdlib \
             -Wl,-e,module_start -Wl,-q \
-            -o dist/rc1_audio_fixes.elf \
+            -o dist/rc_collection_fixes.elf \
             rc1_combined_fixes.c \
             -ltaihen_stub \
             -lSceFios2_stub_weak \
@@ -44,28 +44,28 @@ jobs:
             -lSceCtrl_stub \
             -lgcc
           vita-elf-create \
-            -e exports_audio_fixes.yml \
-            dist/rc1_audio_fixes.elf \
-            dist/rc1_audio_fixes.velf
+            -e exports_collection_fixes.yml \
+            dist/rc_collection_fixes.elf \
+            dist/rc_collection_fixes.velf
           vita-make-fself \
-            dist/rc1_audio_fixes.velf \
-            dist/rc1_audio_fixes.suprx
+            dist/rc_collection_fixes.velf \
+            dist/rc_collection_fixes.suprx
 
       - name: Record build metadata
         id: metadata
         shell: bash
         run: |
           set -euo pipefail
-          test -s dist/rc1_audio_fixes.suprx
-          echo "sha256=$(sha256sum dist/rc1_audio_fixes.suprx | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-          echo "bytes=$(stat -c '%s' dist/rc1_audio_fixes.suprx)" >> "$GITHUB_OUTPUT"
+          test -s dist/rc_collection_fixes.suprx
+          echo "sha256=$(sha256sum dist/rc_collection_fixes.suprx | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "bytes=$(stat -c '%s' dist/rc_collection_fixes.suprx)" >> "$GITHUB_OUTPUT"
           echo "short_sha=${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rc1-audio-fixes-${{ steps.metadata.outputs.short_sha }}
-          path: dist/rc1_audio_fixes.suprx
+          name: rc-collection-fixes-${{ steps.metadata.outputs.short_sha }}
+          path: dist/rc_collection_fixes.suprx
           if-no-files-found: error
 
       - name: Create draft release
@@ -88,6 +88,11 @@ jobs:
               `Artifact size: ${process.env.BUILD_BYTES} bytes`,
               `SHA-256: \`${process.env.BUILD_SHA256.toUpperCase()}\``,
               '',
+              '**60 fps mode:** run the Vita at CPU 444 MHz and GPU 222 MHz',
+              '(for example with PSVshell) for a steady 60 fps. RC1 runs at',
+              'about 45 fps and too slowly at stock clocks. The plugin does',
+              'not change clock speeds.',
+              '',
               'Review and edit the version, tag, title, and release notes before publishing.'
             ].join('\n');
 
@@ -102,13 +107,13 @@ jobs:
               prerelease: false
             });
 
-            const assetPath = 'dist/rc1_audio_fixes.suprx';
+            const assetPath = 'dist/rc_collection_fixes.suprx';
             const data = fs.readFileSync(assetPath);
             await github.rest.repos.uploadReleaseAsset({
               owner,
               repo,
               release_id: release.data.id,
-              name: 'rc1_audio_fixes.suprx',
+              name: 'rc_collection_fixes.suprx',
               data,
               headers: {
                 'content-type': 'application/octet-stream',

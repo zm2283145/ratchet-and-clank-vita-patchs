@@ -66,9 +66,9 @@ The existing automated draft-release workflow builds the **Collection audio/over
 git clone https://github.com/zm2283145/ratchet-and-clank-vita-patchs.git
 Set-Location ratchet-and-clank-vita-patchs
 $env:VITASDK = 'C:\vitasdk' # change to your SDK directory
-.\build_audio_fixes.ps1
+.\build_collection_fixes.ps1
 .\rc3-multiplayer-restoration\plugin\build_rc3_native_menu_lobby_test.ps1
-Get-FileHash .\rc1_audio_fixes.suprx -Algorithm SHA256
+Get-FileHash .\rc_collection_fixes.suprx -Algorithm SHA256
 Get-FileHash .\rc3-multiplayer-restoration\rc3_native_menu_lobby_test.suprx -Algorithm SHA256
 ```
 
@@ -85,7 +85,7 @@ Physical Vita uses loose replacements under `ux0:data/rc_override/rc3/`, preserv
 Fully close the game and back up active configuration, plugins and overlay files being replaced. Transfer using VitaShell USB or its displayed FTP address.
 
 1. Install [`ioplus.skprx`](https://github.com/TeamFAPS/PSVita-RE-tools/blob/master/ioPlus/ioPlus-0.2/release/ioplus.skprx) under `ur0:tai/`.
-2. Copy the built Collection plugin to `ur0:tai/rc1_audio_fixes.suprx`. Its historical name includes “rc1”, but it supplies RC3 loose-file overrides too.
+2. Copy the built Collection plugin to `ur0:tai/rc_collection_fixes.suprx`. It supplies the RC3 loose-file overrides. Earlier versions were named `rc1_audio_fixes.suprx`; replace that entry rather than loading both.
 3. Copy the built **native** `rc3_native_menu_lobby_test.suprx` to `ur0:tai/rc3_restored_menu_test.suprx`.
 4. Merge this excerpt into the active taiHEN configuration, preserving unrelated entries and avoiding duplicates:
 
@@ -94,7 +94,7 @@ Fully close the game and back up active configuration, plugins and overlay files
 ur0:tai/ioplus.skprx
 
 *PCSA00133
-ur0:tai/rc1_audio_fixes.suprx
+ur0:tai/rc_collection_fixes.suprx
 ur0:tai/rc3_restored_menu_test.suprx
 ```
 

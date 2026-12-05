@@ -19,22 +19,56 @@ setup. The audio/movie fixes below and their release binary remain separate.
 
 - Corrects Ratchet & Clank 1 music transitions while preserving crossfades.
 - Reduces the long silence between streamed-audio loop restarts in RC1.
+- Loops RC1 level music bodies in-stream as the PS2 game does. The Vita stream
+  wrapper ignores the game's loop request, so each body played once before the
+  track restarted from its intro. This change has been exercised in Vita3K
+  but not yet tested on Vita hardware.
 - Stops Tesla Claw and Morph-o-Ray audio that can continue after firing ends.
 - Prevents duplicate starting-state voices for looping sound objects throughout
   RC1. The Veldin elevator and Kerwan helicopter are confirmed examples, but
   the fix operates on the game's shared looping-audio path rather than on
   those two objects specifically.
+- Restores the PS2/PS3 sound-update cadence in RC1 and RC2. The Vita port can
+  skip every other sound update, leaving newly requested or stop-requested
+  voices unprocessed across an object update; looping objects can then start
+  a duplicate voice or miss their stop. The plugin runs the skipped update only
+  when such a voice is pending. This change has been confirmed on Vita
+  hardware.
 - Reduces RC1's pending display queue from two frames to one, substantially
   reducing the port's display-queue latency. Hardware measurements found a
   median reduction from 123.06 ms to 51.02 ms between frame submission and
   the display callback. This is not a complete button-to-screen measurement.
 - Displays pre-rendered movies fullscreen and centered in RC1, RC2, and RC3.
+- Moves hidden side-anchored HUD elements fully off the widescreen display in
+  RC1, RC2, and RC3. The games slide a hidden element only its width plus 20
+  units past its anchor, which clears the PS2's 4:3 screen but leaves gauges
+  such as RC1's O2 meter half visible at the Vita's wider edge. Hidden
+  elements now travel a further 160 units; their shown position and slide-in
+  bounce are unchanged. The RC1 O2 meter has been exercised in Vita3K, not yet
+  on Vita hardware; the other elements and games use the same code but have not
+  been checked at runtime.
+- Adds an optional 60 fps mode to RC1, RC2, and RC3. The Vita port runs game
+  logic at 60 Hz but draws and presents only every other tick; the plugin
+  draws every tick and presents each frame for one vblank, so the game runs
+  at normal speed. 60 fps mode is enabled by default. Press **L + R + Select**
+  in game to toggle it; `60 FPS MODE: ON` or `60 FPS MODE: OFF` appears in the
+  top-left corner for three seconds. The choice is saved to
+  `ux0:data/rc_collection_fixes/60fps.txt` (`1` = on, `0` = off). Game logic
+  is tied to rendered frames, so busy scenes that cannot sustain 60 fps run
+  slower than normal; turn the mode off if that occurs. The plugin does not
+  change clock speeds. For 60 fps, set the CPU to **444 MHz** and the GPU to
+  **222 MHz** with an overclocking plugin such as PSVshell. Hardware testing
+  at stock clocks found RC1 at about 45 fps, RC2 at 60 fps and RC3 at
+  55-60 fps in their first levels. RC1 needs 444/222 MHz to reach 60 fps.
+  Later, busier RC2 and RC3 levels have not been tested and may also need
+  these clocks.
 - Loads loose replacement files for all three games without rebuilding a
   PSARC archive.
 
 The plugin identifies each supported executable by its segment sizes and
 verifies original instructions before applying game-code patches. Audio fixes
-are RC1-specific. Loose-file overlays remain registered while the collection
+apply to RC1, apart from the sound-update cadence fix, which also applies to
+RC2. Loose-file overlays remain registered while the collection
 switches between its three executables.
 
 ## Installation
@@ -51,27 +85,55 @@ switches between its three executables.
    ur0:tai/ioplus.skprx
    ```
 
-3. Copy `rc1_audio_fixes.suprx` to:
+3. Copy `rc_collection_fixes.suprx` to:
 
    ```text
-   ur0:tai/rc1_audio_fixes.suprx
+   ur0:tai/rc_collection_fixes.suprx
    ```
 
 4. Add the plugin beneath the existing title section, or create it if needed:
 
    ```text
    *PCSA00133
-   ur0:tai/rc1_audio_fixes.suprx
+   ur0:tai/rc_collection_fixes.suprx
    ```
 
 5. Remove entries for superseded versions of this plugin, refresh taiHEN, and
-   reboot the Vita.
+   reboot the Vita. Earlier releases were named `rc1_audio_fixes.suprx`;
+   replace that line rather than loading both plugins.
 
-The release binary is 29,254 bytes and has SHA-256:
+The release binary is 40,712 bytes and has SHA-256:
 
 ```text
-D910690FBCDAEB19AC1AB99FC87837FC1ABF6A14ACE43DA496832F51A1F9471A
+E66DC1FBA7CE7FC20DF1E5522FA328128DB6F5804CAD6113A08BCA7690544F67
 ```
+
+## Changes in v1.2.0
+
+- Renamed the plugin from `rc1_audio_fixes.suprx` to
+  `rc_collection_fixes.suprx`, because it now covers all three games.
+- Added the optional 60 fps mode for RC1, RC2, and RC3, toggled in game with
+  **L + R + Select**.
+- Added the widescreen HUD fix for hidden side-anchored elements, such as
+  RC1's half-visible O2 meter.
+- Added the RC1 in-stream music body loop, so level music no longer restarts
+  from its intro after one play.
+- Added the sound-update cadence fix for RC1 and RC2, which addresses
+  duplicated or stuck looping sound effects.
+
+## Known issues
+
+These issues are known and under investigation. They are not fixed in this
+release:
+
+- In RC1, the heli-pack sound can continue after a heli-pack jump or glide is
+  cut short, for example by hitting a wall. The game's hero code that stops
+  the sound matches the PS2 original, so the cause is being traced in the
+  Vita sound engine.
+- In RC1, the Novalis Town Hall window looks different from the PS2 and PS3
+  versions.
+- Players have reported other audio problems that have not yet been described
+  in detail. Reports should give the game, level, and steps to reproduce.
 
 ## Loose-file replacements
 
@@ -156,19 +218,22 @@ individual movie replacements can then be added or updated without repacking
 Install VitaSDK with its taiHEN and system-library stubs, then run:
 
 ```powershell
-.\build_audio_fixes.ps1
+.\build_collection_fixes.ps1
 ```
 
 Set `VITASDK` if the SDK is not installed at `C:\vitasdk`. The build combines:
 
 - `rc1_audio_fixes.c`
+- `rc2_audio_fixes.c`
 - `rc1_input_latency_fix.c`
 - `rc_loose_overrides.c`
 - `rc_fmv_widescreen.c`
+- `rc_hud_widescreen.c`
+- `rc_60fps.c`
 - `rc1_combined_fixes.c`
 
-It produces `rc1_audio_fixes.elf`, `rc1_audio_fixes.velf`, and the installable
-`rc1_audio_fixes.suprx`.
+It produces `rc_collection_fixes.elf`, `rc_collection_fixes.velf`, and the
+installable `rc_collection_fixes.suprx`.
 
 Pushes to `main` also run the GitHub Actions build. A successful run uploads
 the `.suprx` as a workflow artifact and creates a draft GitHub release for that

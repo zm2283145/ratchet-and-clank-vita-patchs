@@ -23,6 +23,9 @@ setup. The audio/movie fixes below and their release binary remain separate.
   wrapper ignores the game's loop request, so each body played once before the
   track restarted from its intro. This change has been exercised in Vita3K
   but not yet tested on Vita hardware.
+- Applies the same in-stream music body loop to RC2 and RC3, which share the
+  Vita stream wrapper. RC3's hard music restart has been reproduced on Vita
+  hardware without the fix; the fix itself is awaiting hardware testing.
 - Stops Tesla Claw and Morph-o-Ray audio that can continue after firing ends.
 - Prevents duplicate starting-state voices for looping sound objects throughout
   RC1. The Veldin elevator and Kerwan helicopter are confirmed examples, but
@@ -102,11 +105,18 @@ switches between its three executables.
    reboot the Vita. Earlier releases were named `rc1_audio_fixes.suprx`;
    replace that line rather than loading both plugins.
 
-The release binary is 40,712 bytes and has SHA-256:
+The release binary is 41,510 bytes and has SHA-256:
 
 ```text
-E66DC1FBA7CE7FC20DF1E5522FA328128DB6F5804CAD6113A08BCA7690544F67
+FDB01D4E241F6FD98B8EA56D5252AFF896563580E80300498E41F980BBF3D08E
 ```
+
+## Changes in v1.2.1
+
+- Added the in-stream music body loop for RC2 and RC3 (`rc_music_loop.c`).
+  All three games share the Vita stream wrapper that drops the loop request,
+  so level music played once and then hard-restarted from its intro. The
+  restart was reproduced in RC3 on Vita hardware before the fix.
 
 ## Changes in v1.2.0
 
@@ -225,6 +235,7 @@ Set `VITASDK` if the SDK is not installed at `C:\vitasdk`. The build combines:
 
 - `rc1_audio_fixes.c`
 - `rc2_audio_fixes.c`
+- `rc_music_loop.c`
 - `rc1_input_latency_fix.c`
 - `rc_loose_overrides.c`
 - `rc_fmv_widescreen.c`

@@ -49,6 +49,12 @@
 #undef module_start
 #undef module_stop
 
+#define module_start rc_music_loop_component_start
+#define module_stop  rc_music_loop_component_stop
+#include "rc_music_loop.c"
+#undef module_start
+#undef module_stop
+
 int module_start(SceSize argc, const void *args) {
     rc_loose_overrides_component_start(argc, args);
     rc_fmv_widescreen_component_start(argc, args);
@@ -57,10 +63,12 @@ int module_start(SceSize argc, const void *args) {
     rc1_input_latency_component_start(argc, args);
     rc1_audio_component_start(argc, args);
     rc2_audio_component_start(argc, args);
+    rc_music_loop_component_start(argc, args);
     return SCE_KERNEL_START_SUCCESS;
 }
 
 int module_stop(SceSize argc, const void *args) {
+    rc_music_loop_component_stop(argc, args);
     rc2_audio_component_stop(argc, args);
     rc1_audio_component_stop(argc, args);
     rc1_input_latency_component_stop(argc, args);

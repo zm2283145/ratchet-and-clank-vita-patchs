@@ -42,6 +42,7 @@ jobs:
             -lSceKernelThreadMgr_stub \
             -lSceIofilemgr_stub \
             -lSceCtrl_stub \
+            -lSceGxm_stub \
             -lgcc
           vita-elf-create \
             -e exports_collection_fixes.yml \

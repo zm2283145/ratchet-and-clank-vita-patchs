@@ -2,7 +2,7 @@
  * Unified RC1 Vita plugin.
  *
  * Keep the proven music/looping-audio fixes, RC1 input-latency fix, FMV
- * aspect corrections, and collection-wide loose-file overlays in their own
+ * aspect corrections, RC1 glass translucency, and collection-wide loose-file overlays in their own
  * translation units, but expose one taiHEN module so they are loaded and
  * stopped together from a single config entry.
  */
@@ -49,6 +49,12 @@
 #undef module_start
 #undef module_stop
 
+#define module_start rc1_glass_component_start
+#define module_stop  rc1_glass_component_stop
+#include "rc1_glass_translucency.c"
+#undef module_start
+#undef module_stop
+
 #define module_start rc_music_loop_component_start
 #define module_stop  rc_music_loop_component_stop
 #include "rc_music_loop.c"
@@ -64,10 +70,12 @@ int module_start(SceSize argc, const void *args) {
     rc1_audio_component_start(argc, args);
     rc2_audio_component_start(argc, args);
     rc_music_loop_component_start(argc, args);
+    rc1_glass_component_start(argc, args);
     return SCE_KERNEL_START_SUCCESS;
 }
 
 int module_stop(SceSize argc, const void *args) {
+    rc1_glass_component_stop(argc, args);
     rc_music_loop_component_stop(argc, args);
     rc2_audio_component_stop(argc, args);
     rc1_audio_component_stop(argc, args);

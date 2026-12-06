@@ -68,6 +68,16 @@ setup. The audio/movie fixes below and their release binary remain separate.
   these clocks.
 - Loads loose replacement files for all three games without rebuilding a
   PSARC archive.
+- Makes RC1's reflective glass translucent again, such as the Novalis Town
+  Hall windows. The Vita draws the glass's environment-map pass with plain
+  alpha blending, but its environment-map texture is fully opaque, so the
+  panes render as solid pale blue. The plugin redraws that pass with the
+  game's own BlendFactor shader variant, which the port already uses to
+  emulate PS2 fixed-alpha blending, at 72/255 opacity. The reflection remains
+  as a faint sheen over a see-through pane. The fix only changes draws that
+  pair the `vp_tfrag` vertex shader with the plain `fp_singlepass` fragment
+  shader under source-alpha blending. The Town Hall window has been confirmed
+  correct on Vita hardware with the release build.
 
 The plugin identifies each supported executable by its segment sizes and
 verifies original instructions before applying game-code patches. Audio fixes
@@ -106,11 +116,18 @@ switches between its three executables.
    reboot the Vita. Earlier releases were named `rc1_audio_fixes.suprx`;
    replace that line rather than loading both plugins.
 
-The release binary is 41,510 bytes and has SHA-256:
+The release binary is 45,562 bytes and has SHA-256:
 
 ```text
-FDB01D4E241F6FD98B8EA56D5252AFF896563580E80300498E41F980BBF3D08E
+977F27BA9D8DCD63BCC6B843CFFB726BB029FFDE20FA719153E250CF9B80B17D
 ```
+
+## Changes in v1.2.2
+
+- Added the RC1 glass translucency fix (`rc1_glass_translucency.c`). Glass
+  such as the Novalis Town Hall windows rendered as an opaque pale-blue pane
+  on Vita; it is now see-through with a faint reflective sheen, as on PS2 and
+  PS3. Confirmed on Vita hardware.
 
 ## Changes in v1.2.1
 
@@ -149,10 +166,11 @@ release:
   cause: the RC2 music bodies carry no loop points and are made to loop from
   their first sample. A hardware stream logger is in
   [`diagnostics/music-loop/`](#music-loop-diagnostic).
-- In RC1, the Novalis Town Hall window looks different from the PS2 and PS3
-  versions. A comparison of the PS3 and Vita level data found the window
-  model and its textures identical, with no glass layer on either platform.
-  A PS3 screenshot from the same spot is needed to confirm what differs.
+- The RC1 glass fix in [Features](#features) uses 72/255 opacity, which
+  looked correct on hardware but has not been measured against the PS2 or PS3
+  versions. Other draws that use the same shader pair and blending would also
+  be faded; none have been seen so far, but levels other than Novalis have not
+  been checked.
 - Players have reported other audio problems that have not yet been described
   in detail. Reports should give the game, level, and steps to reproduce.
 
@@ -252,6 +270,7 @@ Set `VITASDK` if the SDK is not installed at `C:\vitasdk`. The build combines:
 - `rc_fmv_widescreen.c`
 - `rc_hud_widescreen.c`
 - `rc_60fps.c`
+- `rc1_glass_translucency.c`
 - `rc1_combined_fixes.c`
 
 It produces `rc_collection_fixes.elf`, `rc_collection_fixes.velf`, and the

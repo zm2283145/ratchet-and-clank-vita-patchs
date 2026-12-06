@@ -24,8 +24,9 @@ setup. The audio/movie fixes below and their release binary remain separate.
   track restarted from its intro. This change has been exercised in Vita3K
   but not yet tested on Vita hardware.
 - Applies the same in-stream music body loop to RC2 and RC3, which share the
-  Vita stream wrapper. RC3's hard music restart has been reproduced on Vita
-  hardware without the fix; the fix itself is awaiting hardware testing.
+  Vita stream wrapper. This is still being worked on: on Vita hardware the
+  body now wraps to its start, but a brief hard restart is still heard a few
+  seconds later. See [Known issues](#known-issues).
 - Stops Tesla Claw and Morph-o-Ray audio that can continue after firing ends.
 - Prevents duplicate starting-state voices for looping sound objects throughout
   RC1. The Veldin elevator and Kerwan helicopter are confirmed examples, but
@@ -140,8 +141,18 @@ release:
   cut short, for example by hitting a wall. The game's hero code that stops
   the sound matches the PS2 original, so the cause is being traced in the
   Vita sound engine.
+- In RC2 and RC3, level music still restarts briefly at the end of each loop
+  on Vita hardware. The music body wraps to its start, plays for two to three
+  seconds, then stops for about a second and starts again. This happens at
+  both 30 and 60 fps. Vita3K plays the same loop without a break, so the stop
+  appears to depend on hardware stream timing. The track data is not the
+  cause: the RC2 music bodies carry no loop points and are made to loop from
+  their first sample. A hardware stream logger is in
+  [`diagnostics/music-loop/`](#music-loop-diagnostic).
 - In RC1, the Novalis Town Hall window looks different from the PS2 and PS3
-  versions.
+  versions. A comparison of the PS3 and Vita level data found the window
+  model and its textures identical, with no glass layer on either platform.
+  A PS3 screenshot from the same spot is needed to confirm what differs.
 - Players have reported other audio problems that have not yet been described
   in detail. Reports should give the game, level, and steps to reproduce.
 
@@ -245,6 +256,16 @@ Set `VITASDK` if the SDK is not installed at `C:\vitasdk`. The build combines:
 
 It produces `rc_collection_fixes.elf`, `rc_collection_fixes.velf`, and the
 installable `rc_collection_fixes.suprx`.
+
+### Music loop diagnostic
+
+`diagnostics/music-loop/build.ps1` builds a variant of the full plugin that
+also records RC2 and RC3 music stream activity. It logs the stream start
+flags and loop count, every loop seek, stream state changes, and the read
+position to `ux0:data/rc_collection_fixes/music_trace.log`. The logger only
+reads game memory. The build output goes to `diagnostics/music-loop/build/`
+under the release file name, so it replaces the release plugin while
+installed. Reinstall the release plugin after testing.
 
 Pushes to `main` also run the GitHub Actions build. A successful run uploads
 the `.suprx` as a workflow artifact and creates a draft GitHub release for that

@@ -19,3 +19,6 @@
 /rc1_weapon_audio_probe.suprx
 /build_probe.ps1
 /exports_probe.yml
+
+# Diagnostic build output.
+/diagnostics/*/build/

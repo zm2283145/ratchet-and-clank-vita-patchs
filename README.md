@@ -1,7 +1,10 @@
 # Ratchet & Clank Collection Vita patches
 
 A taiHEN plugin containing hardware-tested fixes and replacement-file support
-for the USA PS Vita release of *Ratchet & Clank Collection* (`PCSA00133`).
+for the USA PS Vita release of *Ratchet & Clank Collection* (`PCSA00133`), the
+European *Ratchet & Clank Trilogy* (`PCSF00482`), and the European standalone
+releases of *Ratchet & Clank* (`PCSF00484`), *Ratchet & Clank 2*
+(`PCSF00485`) and *Ratchet & Clank 3* (`PCSF00486`).
 
 ## RC3 multiplayer restoration — experimental
 
@@ -105,10 +108,30 @@ switches between its three executables.
    ur0:tai/rc_collection_fixes.suprx
    ```
 
-4. Add the plugin beneath the existing title section, or create it if needed:
+4. Add the plugin beneath the title section of each game you own, or create
+   the section if needed. The USA collection uses one section:
 
    ```text
    *PCSA00133
+   ur0:tai/rc_collection_fixes.suprx
+   ```
+
+   The European *Trilogy* collection uses one section for all three games:
+
+   ```text
+   *PCSF00482
+   ur0:tai/rc_collection_fixes.suprx
+   ```
+
+   The European standalone games are separate apps, each with its own
+   section:
+
+   ```text
+   *PCSF00484
+   ur0:tai/rc_collection_fixes.suprx
+   *PCSF00485
+   ur0:tai/rc_collection_fixes.suprx
+   *PCSF00486
    ur0:tai/rc_collection_fixes.suprx
    ```
 
@@ -116,11 +139,29 @@ switches between its three executables.
    reboot the Vita. Earlier releases were named `rc1_audio_fixes.suprx`;
    replace that line rather than loading both plugins.
 
-The release binary is 45,562 bytes and has SHA-256:
+The release binary is 45,722 bytes and has SHA-256:
 
 ```text
-977F27BA9D8DCD63BCC6B843CFFB726BB029FFDE20FA719153E250CF9B80B17D
+F71EB10D9AA93DD0991475224F5190091465AB0250772176368E37F66BA8B95B
 ```
+
+## Changes in v1.3.0
+
+- Added support for the European releases: the *Ratchet & Clank Trilogy*
+  collection (`PCSF00482`) and the standalone *Ratchet & Clank*
+  (`PCSF00484`), *Ratchet & Clank 2* (`PCSF00485`) and *Ratchet & Clank 3*
+  (`PCSF00486`). All fixes and loose-file replacements apply to them.
+  - The EU RC2 and RC3 executables are byte-identical to the USA
+    collection's `rc2.self` and `rc3.self`, so they use the existing fixes
+    unchanged.
+  - EU RC1 is a separate build. Its code matches the USA `rc1.self` except
+    for one enlarged function, which moves everything after it 4 bytes later.
+    The HUD and audio fixes select USA or EU addresses by checking the
+    original code at both locations. The other RC1 fixes touch code before
+    the moved region or hook system imports, so they are unchanged.
+  - EU RC1 fixes and EU RC2 60 fps mode are confirmed working on Vita
+    hardware. The Trilogy is expected to contain the same three executables;
+    this will be confirmed against its decrypted files.
 
 ## Changes in v1.2.2
 
@@ -292,8 +333,14 @@ commit. Review its version, tag, title, and notes before publishing it.
 
 ## Compatibility
 
-The patches were developed and tested with the USA `PCSA00133` release. Other
-regions or executable revisions are not currently supported. The repository
+The patches were developed and tested with the USA `PCSA00133` release. The
+European *Trilogy* `PCSF00482` and the European standalone games `PCSF00484`,
+`PCSF00485` and `PCSF00486` are also supported. Their fixes were checked
+against the standalone games' decrypted executables, and EU RC1 and RC2 have
+been tested on hardware; the Trilogy is expected to share the same
+executables and is still to be confirmed. Each fix stays disabled unless it
+recognises the executable's original code. Other regions or executable
+revisions are not currently supported. The repository
 and releases do not include decrypted executables, PSARC contents, or movie
 assets.
 

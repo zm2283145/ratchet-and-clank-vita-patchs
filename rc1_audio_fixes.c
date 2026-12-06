@@ -5,10 +5,10 @@
 #include <string.h>
 #include <taihen.h>
 
-/* Offsets are relative to executable segment 0 of PCSA00133 rc1.self. */
-#define MUSIC_UPDATE_OFFSET 0x00123FB8u
+/* Offsets are relative to executable segment 0 of PCSA00133 rc1.self.  EU
+ * RC1 (PCSF00484 eboot.bin) has the same layout up to 0x99980; the code after
+ * it, including the functions in Rc1AudioLayout, sits 4 bytes later. */
 #define STREAM_PLAY_OFFSET  0x00023F72u
-#define PRESEEK_CB_OFFSET   0x00124642u
 #define MUSIC_PATH_OFFSET   0x005EB7A8u
 #define STREAM_PREFLIGHT 0x00023FD4u
 /* The stream wrapper's start-parameter builder and its call site there. */
@@ -19,9 +19,6 @@
 #define FILE_PARAMS_FROM_SUB 0xFCu
 #define FILE_LOOP_COUNT      0x0Cu
 #define STREAM_FLAG_LOOP     0x10u
-#define ACTIVE_CHECK_OFFSET 0x00151DC4u
-#define SOUND_UPDATE_OFFSET 0x00151330u
-#define SOUND_UPDATE_SKIP   0x0015134Cu
 /* Relative to segment 0 like SOUND_BASE: byte set on half-rate skip ticks. */
 #define SOUND_SKIP_FLAG     0x008CB6D4u
 #define RC1_TEXT_FILESZ 0x00604DA4u
@@ -54,6 +51,19 @@
 #define CH_POLL              0x14
 #define CH_REMAINING         0x18
 #define STREAM_FLAGS_PAUSED  0x0Cu
+
+typedef struct Rc1AudioLayout {
+    uint32_t music_update;
+    uint32_t preseek_cb;
+    uint32_t active_check;
+    uint32_t sound_update;
+    uint32_t sound_update_skip;
+} Rc1AudioLayout;
+
+static const Rc1AudioLayout rc1_audio_layouts[] = {
+    {0x00123FB8u, 0x00124642u, 0x00151DC4u, 0x00151330u, 0x0015134Cu}, /* USA */
+    {0x00123FBCu, 0x00124646u, 0x00151DC8u, 0x00151334u, 0x00151350u}, /* EU */
+};
 
 static const uint8_t old_music_update[] = {0x2d, 0xe9, 0xf0, 0x41};
 static const uint8_t old_stream_preflight[] = {0xff, 0xf7, 0x7a, 0xfb};
@@ -398,6 +408,8 @@ int module_start(SceSize argc, const void *args) {
     SceKernelModuleInfo kernel_info;
     const uint8_t *base;
     uint8_t *data;
+    const Rc1AudioLayout *layout = NULL;
+    unsigned int i;
     SceUID modid;
     (void)argc;
     (void)args;
@@ -421,11 +433,24 @@ int module_start(SceSize argc, const void *args) {
 
     base = (const uint8_t *)kernel_info.segments[0].vaddr;
     data = (uint8_t *)kernel_info.segments[1].vaddr;
-    if (data == NULL ||
-        memcmp(base + MUSIC_UPDATE_OFFSET, old_music_update,
-               sizeof(old_music_update)) != 0 ||
-        memcmp(base + PRESEEK_CB_OFFSET, old_preseek_cb,
-               sizeof(old_preseek_cb)) != 0 ||
+    for (i = 0; i < sizeof(rc1_audio_layouts) / sizeof(rc1_audio_layouts[0]);
+         ++i) {
+        const Rc1AudioLayout *candidate = &rc1_audio_layouts[i];
+        if (memcmp(base + candidate->music_update, old_music_update,
+                   sizeof(old_music_update)) == 0 &&
+            memcmp(base + candidate->preseek_cb, old_preseek_cb,
+                   sizeof(old_preseek_cb)) == 0 &&
+            memcmp(base + candidate->active_check, old_active_check,
+                   sizeof(old_active_check)) == 0 &&
+            memcmp(base + candidate->sound_update, old_sound_update,
+                   sizeof(old_sound_update)) == 0 &&
+            memcmp(base + candidate->sound_update_skip, old_sound_update_skip,
+                   sizeof(old_sound_update_skip)) == 0) {
+            layout = candidate;
+            break;
+        }
+    }
+    if (data == NULL || layout == NULL ||
         memcmp(base + MUSIC_PATH_OFFSET, music_path_format,
                sizeof(music_path_format)) != 0 ||
         memcmp(base + STREAM_PREFLIGHT, old_stream_preflight,
@@ -433,27 +458,21 @@ int module_start(SceSize argc, const void *args) {
         memcmp(base + STREAM_PARAMS_OFFSET, old_stream_params,
                sizeof(old_stream_params)) != 0 ||
         memcmp(base + STREAM_PARAMS_CALL - 8, old_stream_params_call,
-               sizeof(old_stream_params_call)) != 0 ||
-        memcmp(base + ACTIVE_CHECK_OFFSET, old_active_check,
-               sizeof(old_active_check)) != 0 ||
-        memcmp(base + SOUND_UPDATE_OFFSET, old_sound_update,
-               sizeof(old_sound_update)) != 0 ||
-        memcmp(base + SOUND_UPDATE_SKIP, old_sound_update_skip,
-               sizeof(old_sound_update_skip)) != 0)
+               sizeof(old_stream_params_call)) != 0)
         return SCE_KERNEL_START_SUCCESS;
 
     music_state = data + MUSIC_STATE_DATA;
     current_level = (const volatile int32_t *)(data + LEVEL_DATA);
     stream_play = (stream_play_fn)(uintptr_t)(base + STREAM_PLAY_OFFSET + 1);
     preseek_callback =
-        (void (*)(int, void *))(uintptr_t)(base + PRESEEK_CB_OFFSET + 1);
+        (void (*)(int, void *))(uintptr_t)(base + layout->preseek_cb + 1);
 
     preflight_injection = taiInjectData(modid, 0, STREAM_PREFLIGHT,
                                         skip_stream_preflight,
                                         sizeof(skip_stream_preflight));
     if (preflight_injection < 0) goto fail;
     music_update_hook_uid = taiHookFunctionOffset(
-        &music_update_ref, modid, 0, MUSIC_UPDATE_OFFSET, 1,
+        &music_update_ref, modid, 0, layout->music_update, 1,
         music_update_hook);
     if (music_update_hook_uid < 0) goto fail;
 
@@ -463,11 +482,11 @@ int module_start(SceSize argc, const void *args) {
         stream_params_hook);
     if (stream_params_hook_uid < 0) goto fail;
     active_check_hook_uid = taiHookFunctionOffset(
-        &active_check_ref, modid, 0, ACTIVE_CHECK_OFFSET, 1,
+        &active_check_ref, modid, 0, layout->active_check, 1,
         active_check_hook);
     if (active_check_hook_uid < 0) goto fail;
     sound_update_hook_uid = taiHookFunctionOffset(
-        &sound_update_ref, modid, 0, SOUND_UPDATE_OFFSET, 1,
+        &sound_update_ref, modid, 0, layout->sound_update, 1,
         sound_update_hook);
     if (sound_update_hook_uid < 0) goto fail;
     fix_running = 1;

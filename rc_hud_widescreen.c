@@ -32,8 +32,11 @@ static const uint8_t hud_rc1_prologue[] = {0x2d, 0xe9, 0xf0, 0x47, 0xd0, 0xf8,
 static const uint8_t hud_rc23_prologue[] = {0x2d, 0xe9, 0xf0, 0x4f, 0x81, 0xb0,
                                             0x9c, 0x46, 0xc3, 0x6f, 0x0a, 0x9c};
 
+/* EU RC1 (PCSF00484) has the same segment sizes as USA RC1 but its code after
+ * 0x99980 sits 4 bytes later, so the prologue check selects the entry. */
 static const HudGameSpec hud_games[] = {
-    {0x00604DA4u, 0x00604DACu, 0x000E6EEEu, hud_rc1_prologue}, /* RC1 */
+    {0x00604DA4u, 0x00604DACu, 0x000E6EEEu, hud_rc1_prologue}, /* RC1 USA */
+    {0x00604DA4u, 0x00604DACu, 0x000E6EF2u, hud_rc1_prologue}, /* RC1 EU */
     {0x00FD58A4u, 0x00FD58ACu, 0x009B86B4u, hud_rc23_prologue}, /* RC2 */
     {0x007F93C4u, 0x007F93CCu, 0x0015253Au, hud_rc23_prologue}, /* RC3 */
 };
@@ -83,19 +86,17 @@ int module_start(SceSize argc, const void *args) {
         !kernel_info.segments[0].vaddr)
         return SCE_KERNEL_START_SUCCESS;
 
+    base = (const uint8_t *)kernel_info.segments[0].vaddr;
     for (i = 0; i < sizeof(hud_games) / sizeof(hud_games[0]); ++i) {
         if (kernel_info.segments[0].filesz == hud_games[i].text_filesz &&
-            kernel_info.segments[0].memsz == hud_games[i].text_memsz) {
+            kernel_info.segments[0].memsz == hud_games[i].text_memsz &&
+            memcmp(base + hud_games[i].slide_offset, hud_games[i].prologue,
+                   sizeof(hud_rc1_prologue)) == 0) {
             game = &hud_games[i];
             break;
         }
     }
     if (game == NULL)
-        return SCE_KERNEL_START_SUCCESS;
-
-    base = (const uint8_t *)kernel_info.segments[0].vaddr;
-    if (memcmp(base + game->slide_offset, game->prologue,
-               sizeof(hud_rc1_prologue)) != 0)
         return SCE_KERNEL_START_SUCCESS;
 
     hud_slide_hook_uid = taiHookFunctionOffset(

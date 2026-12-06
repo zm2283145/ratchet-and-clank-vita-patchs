@@ -22,3 +22,6 @@
 
 # Diagnostic build output.
 /diagnostics/*/build/
+
+# Release binaries are published as GitHub release assets, not tracked.
+/rc_collection_fixes.suprx

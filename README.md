@@ -24,12 +24,11 @@ setup. The audio/movie fixes below and their release binary remain separate.
 - Reduces the long silence between streamed-audio loop restarts in RC1.
 - Loops RC1 level music bodies in-stream as the PS2 game does. The Vita stream
   wrapper ignores the game's loop request, so each body played once before the
-  track restarted from its intro. This change has been exercised in Vita3K
-  but not yet tested on Vita hardware.
+  track restarted from its intro. Confirmed in Vita3K and on Vita hardware.
 - Applies the same in-stream music body loop to RC2 and RC3, which share the
-  Vita stream wrapper. This is still being worked on: on Vita hardware the
-  body now wraps to its start, but a brief hard restart is still heard a few
-  seconds later. See [Known issues](#known-issues).
+  Vita stream wrapper. Confirmed on Vita hardware: a stream log showed the
+  level music seeking back to the start of the same stream at each loop, with
+  no restart.
 - Stops Tesla Claw and Morph-o-Ray audio that can continue after firing ends.
 - Prevents duplicate starting-state voices for looping sound objects throughout
   RC1. The Veldin elevator and Kerwan helicopter are confirmed examples, but
@@ -102,7 +101,9 @@ switches between its three executables.
    ur0:tai/ioplus.skprx
    ```
 
-3. Copy `rc_collection_fixes.suprx` to:
+3. Download `rc_collection_fixes.suprx` from the
+   [latest release](https://github.com/zm2283145/ratchet-and-clank-vita-patchs/releases/latest)
+   and copy it to:
 
    ```text
    ur0:tai/rc_collection_fixes.suprx
@@ -139,7 +140,8 @@ switches between its three executables.
    reboot the Vita. Earlier releases were named `rc1_audio_fixes.suprx`;
    replace that line rather than loading both plugins.
 
-The release binary is 45,722 bytes and has SHA-256:
+The plugin binary is not stored in this repository; it is attached to each
+GitHub release. The v1.3.0 release file is 45,722 bytes and has SHA-256:
 
 ```text
 F71EB10D9AA93DD0991475224F5190091465AB0250772176368E37F66BA8B95B
@@ -151,17 +153,21 @@ F71EB10D9AA93DD0991475224F5190091465AB0250772176368E37F66BA8B95B
   collection (`PCSF00482`) and the standalone *Ratchet & Clank*
   (`PCSF00484`), *Ratchet & Clank 2* (`PCSF00485`) and *Ratchet & Clank 3*
   (`PCSF00486`). All fixes and loose-file replacements apply to them.
-  - The EU RC2 and RC3 executables are byte-identical to the USA
-    collection's `rc2.self` and `rc3.self`, so they use the existing fixes
-    unchanged.
-  - EU RC1 is a separate build. Its code matches the USA `rc1.self` except
-    for one enlarged function, which moves everything after it 4 bytes later.
-    The HUD and audio fixes select USA or EU addresses by checking the
-    original code at both locations. The other RC1 fixes touch code before
-    the moved region or hook system imports, so they are unchanged.
-  - EU RC1 fixes and EU RC2 60 fps mode are confirmed working on Vita
-    hardware. The Trilogy is expected to contain the same three executables;
-    this will be confirmed against its decrypted files.
+  - The EU and USA games are essentially the same. EU RC2 and RC3 are
+    byte-identical to the USA collection's `rc2.self` and `rc3.self`, only
+    under different title IDs, so they use the existing fixes unchanged.
+  - EU RC1 is a separate build that adds more languages. Its code matches
+    the USA `rc1.self` except for one enlarged function, which moves
+    everything after it 4 bytes later. The HUD and audio fixes select USA or
+    EU addresses by checking the original code at both locations. The other
+    RC1 fixes touch code before the moved region or hook system imports, so
+    they are unchanged.
+  - EU RC1 fixes and EU RC2 and RC3 60 fps mode are confirmed working on
+    Vita hardware. The Trilogy is expected to contain the same three
+    executables; this will be confirmed against its decrypted files.
+- RC2 and RC3 level music is confirmed to loop without a restart on Vita
+  hardware. The restart reported earlier is no longer reproduced with the
+  v1.2.1 loop fix.
 
 ## Changes in v1.2.2
 
@@ -199,14 +205,10 @@ release:
   cut short, for example by hitting a wall. The game's hero code that stops
   the sound matches the PS2 original, so the cause is being traced in the
   Vita sound engine.
-- In RC2 and RC3, level music still restarts briefly at the end of each loop
-  on Vita hardware. The music body wraps to its start, plays for two to three
-  seconds, then stops for about a second and starts again. This happens at
-  both 30 and 60 fps. Vita3K plays the same loop without a break, so the stop
-  appears to depend on hardware stream timing. The track data is not the
-  cause: the RC2 music bodies carry no loop points and are made to loop from
-  their first sample. A hardware stream logger is in
-  [`diagnostics/music-loop/`](#music-loop-diagnostic).
+- In RC1, the Gadgetron HelpDesk message about autosaving ("When the game
+  shows "Saving..." in the bottom-right corner of the screen...") can stay on
+  screen. This message was added for the HD collection. It has been seen in
+  Vita3K and on Vita hardware, and the cause is being traced.
 - The RC1 glass fix in [Features](#features) uses 72/255 opacity, which
   looked correct on hardware but has not been measured against the PS2 or PS3
   versions. Other draws that use the same shader pair and blending would also
@@ -315,7 +317,8 @@ Set `VITASDK` if the SDK is not installed at `C:\vitasdk`. The build combines:
 - `rc1_combined_fixes.c`
 
 It produces `rc_collection_fixes.elf`, `rc_collection_fixes.velf`, and the
-installable `rc_collection_fixes.suprx`.
+installable `rc_collection_fixes.suprx`. These build outputs are not tracked
+in the repository.
 
 ### Music loop diagnostic
 
@@ -336,12 +339,12 @@ commit. Review its version, tag, title, and notes before publishing it.
 The patches were developed and tested with the USA `PCSA00133` release. The
 European *Trilogy* `PCSF00482` and the European standalone games `PCSF00484`,
 `PCSF00485` and `PCSF00486` are also supported. Their fixes were checked
-against the standalone games' decrypted executables, and EU RC1 and RC2 have
-been tested on hardware; the Trilogy is expected to share the same
-executables and is still to be confirmed. Each fix stays disabled unless it
-recognises the executable's original code. Other regions or executable
-revisions are not currently supported. The repository
-and releases do not include decrypted executables, PSARC contents, or movie
+against the standalone games' decrypted executables, and all three EU
+standalone games have been tested on hardware; the Trilogy is expected to
+share the same executables and is still to be confirmed. Each fix stays
+disabled unless it recognises the executable's original code. Other regions
+or executable revisions are not currently supported. The repository and
+releases do not include decrypted executables, PSARC contents, or movie
 assets.
 
 ## RC3 multiplayer restoration research
